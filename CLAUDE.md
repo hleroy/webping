@@ -15,6 +15,17 @@ WebPing is a static, client-side-only web page that measures HTTP latency from t
   docker run -d -p 8080:80 --name webping webping
   ```
   The README has nginx-proxy and Traefik deployment examples.
+- The image is stock `nginx:latest` plus `html/`. Extra nginx directives go in `nginx/*.conf`, which the `Dockerfile` copies to `/etc/nginx/conf.d/`, where they apply at `http` level. Check them with `docker build -t webping . && docker run --rm webping nginx -t`.
+
+## Deployment
+
+Production (webping.hleroy.com) doesn't run on this machine. The user's Ansible repo (`~/Devs/ansible`, role `roles/webping`) deploys it to host `jedi` behind Traefik. The role clones `main` from GitHub, rebuilds the image with no cache, and recreates the container when the image changes. So push to `origin/main` first, then the user runs (it prompts for the sudo password, so don't run it yourself):
+
+```
+cd ~/Devs/ansible && ansible-playbook -K playbooks/deploy-jedi.yml --tags webping
+```
+
+Changes to files in the image don't need a separate nginx reload; the deploy recreates the container.
 
 ## Architecture
 
